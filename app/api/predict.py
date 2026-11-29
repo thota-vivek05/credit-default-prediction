@@ -42,19 +42,41 @@ def predict(request: Request, applicant: ApplicantInput, db: Session = Depends(g
         decision=decision,
         confidence=confidence,
         input_data=applicant.model_dump(),
+        # Model tracking
+        model_id=model.model_id,
+        model_name=model.model_name,
+        model_version=model.MODEL_VERSION,
+        is_calibrated=model.is_calibrated,
+        # Decision policy
+        low_risk_threshold=settings.low_risk_threshold,
+        medium_risk_threshold=settings.medium_risk_threshold,
+        # Original SHAP explanation
         shap_values=explanation["shap_values"],
+        shap_base_value=explanation["base_value"],
+        feature_values=explanation["feature_values"],
+        shap_output_space="raw_log_odds"
     )
     db.add(record)
     db.commit()
 
     return PredictionResponse(
         prediction_id=prediction_id,
-        default_probability=round(probability, 4),
+        default_probability=round(probability, 6),
         risk_level=risk_level,
         decision=decision,
         confidence=confidence,
+        model_id=model.model_id,
+        model_name=model.model_name,
+        model_version=model.MODEL_VERSION,
+        is_calibrated=model.is_calibrated,
+        low_risk_threshold=settings.low_risk_threshold,
+        medium_risk_threshold=settings.medium_risk_threshold,
         shap_summary=ShapSummary(
-            top_positive_factors=explanation["top_positive_factors"],
-            top_negative_factors=explanation["top_negative_factors"],
-        ),
+            top_positive_factors=explanation[
+                "top_positive_factors"
+            ],
+            top_negative_factors=explanation[
+                "top_negative_factors"
+            ]
+        )
     )

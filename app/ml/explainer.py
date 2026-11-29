@@ -30,7 +30,11 @@ class CreditExplainer:
     """SHAP-based explainer for the credit scoring model."""
 
     def __init__(self, model):
-        self.explainer = shap.TreeExplainer(model.model)
+        self.model_id = model.model_id
+        self.explainer = shap.TreeExplainer(
+            model.model,
+            model_output="raw"
+        )
 
     def explain(self, features: pd.DataFrame) -> Dict:
         """
@@ -41,13 +45,28 @@ class CreditExplainer:
         """
         shap_values = self.explainer.shap_values(features)
 
+        expected_value = self.explainer.expected_value
+
+        # Handle older SHAP multi-class output
         if isinstance(shap_values, list):
             shap_values = shap_values[1]
 
+        shap_values = np.asarray(shap_values)
+
+        # Handle newer SHAP multi-output format
+        if shap_values.ndim == 3:
+            shap_values = shap_values[:, :, 1]
+
+        # Extract first applicant's SHAP values
         values = shap_values[0]
-        base_value = float(self.explainer.expected_value)
-        if isinstance(base_value, list):
-            base_value = base_value[1]
+
+        # Handle scalar or multi-class base value
+        expected_value = np.asarray(expected_value).reshape(-1)
+
+        if expected_value.size > 1:
+            base_value = float(expected_value[1])
+        else:
+            base_value = float(expected_value[0])
 
         feature_names = features.columns.tolist()
         shap_dict = {
@@ -56,7 +75,11 @@ class CreditExplainer:
         }
 
         feature_values = {
-            FEATURE_LABELS.get(name, name): round(float(features[name].iloc[0]), 4)
+            FEATURE_LABELS.get(name, name): (
+                None
+                if pd.isna(features[name].iloc[0])
+                else round(float(features[name].iloc[0]), 4)
+            )
             for name in feature_names
         }
 

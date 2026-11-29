@@ -1,0 +1,76 @@
+{
+    "recommended_model": "XGBoost",
+    "selection_metric": "cv_roc_auc",
+    "models": [
+        {
+            "model": "XGBoost",
+            "cv_roc_auc": 0.8642859513177639,
+            "roc_auc": 0.8693856624735713,
+            "average_precision": 0.4092651839328516,
+            "precision": 0.401219512195122,
+            "recall": 0.49226932668329176,
+            "f1_score": 0.4421052631578947,
+            "brier_score": 0.04949659212833037,
+            "log_loss": 0.18329965742718465,
+            "threshold": 0.15,
+            "training_time_seconds": 0.9679,
+            "tuning_time_seconds": 22.6453,
+            "inference_time_seconds": 0.0168,
+            "calibration_time_seconds": 0.0495,
+            "uncalibrated_brier_score": 0.050145594898598086,
+            "model_id": "xgboost-2ca686397e71"
+        },
+        {
+            "model": "LightGBM",
+            "cv_roc_auc": 0.8639872025297295,
+            "roc_auc": 0.8689994071794971,
+            "average_precision": 0.40732877967679415,
+            "precision": 0.3861532765642355,
+            "recall": 0.5201995012468827,
+            "f1_score": 0.44326391840203994,
+            "brier_score": 0.049197477299062285,
+            "log_loss": 0.18120902752326334,
+            "threshold": 0.15,
+            "training_time_seconds": 0.9148,
+            "tuning_time_seconds": 27.8103,
+            "inference_time_seconds": 0.0474,
+            "calibration_time_seconds": 0.0644,
+            "uncalibrated_brier_score": 0.05424240380629382,
+            "model_id": "lightgbm-f913c36fc796"
+        }
+    ],
+    "best_parameters": {
+        "XGBoost": {
+            "n_estimators": 567,
+            "max_depth": 3,
+            "learning_rate": 0.027010527749605478,
+            "subsample": 0.7465447373174767,
+            "colsample_bytree": 0.7824279936868144,
+            "min_child_weight": 8,
+            "gamma": 0.9983689107917987,
+            "reg_alpha": 1.0284688768272232,
+            "reg_lambda": 1.184829137724085,
+            "scale_pos_weight": 1.6503057780799681,
+            "eval_metric": "auc",
+            "random_state": 42,
+            "n_jobs": -1
+        },
+        "LightGBM": {
+            "max_depth": 3,
+            "n_estimators": 565,
+            "num_leaves": 8,
+            "learning_rate": 0.0178601378893971,
+            "min_child_samples": 28,
+            "subsample": 0.9795542149013333,
+            "colsample_bytree": 0.9862528132298237,
+            "reg_alpha": 1.6167946962329223,
+            "reg_lambda": 0.6092275383467414,
+            "scale_pos_weight": 2.367409596089374,
+            "objective": "binary",
+            "subsample_freq": 1,
+            "random_state": 42,
+            "verbosity": -1,
+            "n_jobs": -1
+        }
+    }
+}

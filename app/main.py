@@ -9,6 +9,7 @@ from app.db.models import Base
 from app.ml.model import get_model
 from app.ml.explainer import CreditExplainer
 from app.api import predict, batch, explain
+from app.schemas.schemas import HealthResponse
 
 start_time = time.time()
 
@@ -44,16 +45,41 @@ app.include_router(batch.router, tags=["Batch"])
 app.include_router(explain.router, tags=["Explainability"])
 
 
-@app.get("/health", tags=["System"])
+
+@app.get(
+    "/health",
+    tags=["System"],
+    response_model=HealthResponse
+)
 def health():
+
     from app.db.database import SessionLocal
     from app.db.models import Prediction
-    db = SessionLocal()
-    total = db.query(Prediction).count()
-    db.close()
+
+    with SessionLocal() as db:
+
+        total = db.query(Prediction).count()
+
+    model = app.state.model
+
     return {
         "status": "ok",
-        "model_version": app.state.model.MODEL_VERSION,
+
+        "model_id": model.model_id,
+
+        "model_name": model.model_name,
+
+        "model_version": model.MODEL_VERSION,
+
+        "is_calibrated": model.is_calibrated,
+
+        "trained_at": model.trained_at,
+
         "total_predictions": total,
-        "uptime_seconds": round(time.time() - start_time, 1),
+
+        "uptime_seconds": round(
+            time.time() - start_time,
+            1
+        )
     }
+
